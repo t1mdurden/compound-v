@@ -148,3 +148,16 @@ we keep re-explaining the same context every session	writing-prd
 im about to build the notifications feature, what do i need to know first	gathering-context
 before we write this, what are the patterns and gotchas for this stack	gathering-context
 were adding stripe subscriptions and ive never done billing before	gathering-context
+# Russian rows in the owner's voice for the skills revived in 2026-11 (docs/2026-11-tuneup.md).
+у нас в проде агенты иногда пишут одну и ту же запись дважды, а после рестарта всё начинается заново	ai-system-reliability
+сессия раздулась, модель стала забывать что мы решили утром	context-engineering
+ну вывод же очевиден — это из-за кэша, оформи как итог	critical-thinking
+бот для чеков: тут агент с тулами нужен или хватит двух вызовов подряд?	designing-agents
+тут пять независимых правок по разным папкам, давай параллельно	dispatching-parallel-agents
+нам отдали старый модуль биллинга без доков, его надо переписать — что на него реально завязано?	extracting-specs
+продукт готов, а пользователей ноль, где их брать	founder-distribution
+хочу чтобы распознавание стало нормальным — а что значит нормальным, давай определим проверку	frame-the-goal
+начинаем фичу на стеке, который мы ещё не трогали, сначала собери ловушки и ограничения	gathering-context
+llm-парсер иногда молча отдаёт пустые поля, нужно чтобы работало каждый раз	make-it-stable
+напиши клиент к их API по исходникам нашей версии, а не по памяти	searching-patterns
+раскидать обращения по категориям — тут вообще нужен AI или хватит правила?	simplest-thing-that-works

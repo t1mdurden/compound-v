@@ -26,7 +26,8 @@ router_escaped=$(escape_for_json "$router_content")
 session_context="<EXTREMELY_IMPORTANT>\nYou have Compound V — a lean skill set for shipping great software with agentic AI (taste, context engineering, security-first review, no bullshit, no overkill).\n\n**Below is the full content of your 'compound-v:using-compound-v' router skill. For all other Compound V skills, use the 'Skill' tool.**\n\n${router_escaped}\n</EXTREMELY_IMPORTANT>"
 # Off switch for a user whose own CLAUDE.md already routes these skills: COMPOUND_V_ROUTER=off drops
 # the router from the session. The jq warning below still fires, because it guards the Stop gates.
-[ "${COMPOUND_V_ROUTER:-on}" = "off" ] && session_context=""
+# `claude plugin eval` passes only EVAL_* vars to a run, so a suite reaches the switch as EVAL_COMPOUND_V_ROUTER.
+[ "${COMPOUND_V_ROUTER:-${EVAL_COMPOUND_V_ROUTER:-on}}" = "off" ] && session_context=""
 
 # jq is a HARD dependency of both Stop gates and of ledger.sh, and they fail OPEN by design — so
 # without jq the verification gate silently does nothing and the session looks identical to one

@@ -1,7 +1,7 @@
 ---
 name: founder-distribution
 description: >-
-  Pressure-test how a product reaches its first users; use when there are no users, growth stalled, or picking a channel.
+  Pressure-test how a product reaches its first users — first-100 sequencing, channel choice, entry friction, whether a number means anything. Use for «пользователей ноль», «где взять первых юзеров», «какой канал выбрать», «рост встал», growth or launch plans that assume users will arrive. NOT whether to build at all (compound-v:startup-taste).
 ---
 
 # Founder Distribution

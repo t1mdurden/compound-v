@@ -1,7 +1,7 @@
 ---
 name: gathering-context
 description: >-
-  Assemble constraints, traps, prior art and the done-check before coding; use at the start of a non-trivial build.
+  Assemble the constraints, traps, prior art and the done-check an implementer needs before code is written. Use at the start of a non-trivial build on an unfamiliar stack or surface — «собери контекст перед», «ловушки запиши», «разведка по проекту», «что нужно знать прежде чем писать». One GSD slice is compound-v:get-shit-done-2-recon.
 ---
 
 # Gathering Context

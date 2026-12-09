@@ -1,7 +1,7 @@
 ---
 name: critical-thinking
 description: >-
-  Self-skepticism pass over your own conclusion; use before committing to a load-bearing verdict that feels obviously right.
+  Self-skepticism pass over your own conclusion before it becomes the answer — steelman the rival, name what would make it wrong. Use when a verdict feels obvious and your confidence is most of its backing — «это же точно так?», «запиши как итог», «вывод очевиден». NOT several independent takes on one hard call, «я прав?», «поспорь со мной» (compound-v:council).
 ---
 
 # Critical Thinking

@@ -1,7 +1,7 @@
 ---
 name: dispatching-parallel-agents
 description: >-
-  Fan work out to sub-agents only when pieces are file-disjoint with no shared state; use when deciding whether to parallelize.
+  Decide whether work can fan out to sub-agents — only file-disjoint pieces with no shared state — and how to brief and merge them. Use for «го всё что можно параллельно», «раскидай на сабагентов», several independent tasks, multi-file edits, parallel research.
 ---
 
 # Dispatching Parallel Agents
@@ -60,7 +60,7 @@ More workers means more overhead and more reconciliation, not linearly more valu
 An unbounded worker is a hang waiting to happen. Give each one a budget and make the barrier tolerant of a worker that blows it:
 
 - **Per-worker step/tool cap.** Bound how many tool calls or steps a worker may take before it must return what it has. A worker that can loop forever will, on the one input that confuses it — and it takes the whole batch's latency hostage.
-- **Per-worker timeout → soft-fail at the barrier.** When you wait for all workers (a synthesis barrier), don't block indefinitely on the slowest. Set a per-worker deadline; if one misses it, **proceed with the partial results and note the gap** rather than hanging the whole fan-out on one stuck agent. Best-so-far beats never-returns.
+- **Per-worker timeout → soft-fail at the barrier.** When you wait for all workers (a synthesis barrier), don't block indefinitely on the slowest. Set a per-worker deadline; if one misses it, **proceed with the partial results and note the gap** rather than hanging the whole fan-out on one stuck agent. Best-so-far beats never-returns — except for reviewers: one that returned no report (an error, a timeout, a blank reply) **did not review** — an explicit no-findings verdict is a review. Retry it once, then report it *not run*; counted as zero findings, a missing lens prints like a pass.
 - **Ask the set-level question at the barrier — no worker can answer it.** A verifier judging one returned item is asked *is this true?*, and a duplicate passes that honestly, twice: its twin sits in a sibling's return, not in anything either worker could read. So two defects survive any per-item gate — **duplication across workers**, and **a resurrection of something an earlier round already rejected and therefore left absent**. Neither is a strictness failure, so a harsher verifier reaches neither; both are properties of the pooled set. Dedupe the returns against each other before acting on any of them, and carry a list of what previous rounds killed into the pool or it comes back under a new name. Measured here: a fan-out whose per-item verifiers passed 28 of 30 lost four to cross-worker duplication and one to a resurrection, every one found only by pooling.
 - **A pending-set guard against double-dispatch.** The orchestrating model will sometimes re-dispatch a worker it already launched (it forgets, or a retry fires twice). Track in-flight jobs in a pending set and refuse a duplicate with a recoverable message ("already running") — otherwise two agents do the same write and you're back to last-write-wins.
 

@@ -1,7 +1,7 @@
 ---
 name: searching-patterns
 description: >-
-  Read a dependency's installed source and version-correct pattern before writing code against a library, API, framework or SDK.
+  Read a dependency's installed source and its version-correct pattern and anti-pattern before writing code against a library, API, framework or SDK. Use for «по исходникам, а не по памяти», «под нашу версию библиотеки», an endpoint or response shape taken from a spec or memory, any silent-wrongness surface.
 ---
 
 # Searching Patterns

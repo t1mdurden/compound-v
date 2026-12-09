@@ -1,7 +1,7 @@
 ---
 name: ai-system-reliability
 description: >-
-  Opt-in: fix drift, double-fires and races in a built AI system at scale; use only when the user asks.
+  Make a built multi-step AI system reliable at scale — supervisor and specialist agents, simulator-as-regression, idempotency, concurrency and durable resume at the seams. Use for «система разваливается на объёме», «после рестарта начинает заново», «агенты дважды пишут одно и то же», races between agents. One mechanism alone is compound-v:make-it-stable.
 ---
 
 # AI System Reliability

@@ -1,7 +1,7 @@
 ---
 name: context-engineering
 description: >-
-  Curate the smallest high-signal context for an agent or long task; use when context fills up or quality degrades.
+  Curate the smallest high-signal context for an agent or a long task — context rot, retrieval, compaction, KV-cache. Use for «модель тупит», «забывает что решили», «контекст забился», a session getting slower, dumber or pricier, or deciding what to load versus retrieve.
 ---
 
 # Context Engineering

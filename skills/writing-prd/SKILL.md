@@ -11,7 +11,7 @@ A PRD is the product's **stable source of truth** — the durable record of what
 ## When to use
 - You're asked for a PRD, a product doc, a product spec, or "the doc that explains this product."
 - You're bootstrapping `docs/` for a new product, or a fresh session keeps re-deriving the same product context.
-- You're onboarding a human or an agent to an existing product. When the product already exists its durable facts live in the code, not in anyone's memory — recover the contract with **compound-v:extracting-specs** and write the architecture and core-functions sections from what it returns. A rejected alternative reconstructed from memory is an invented one.
+- You're onboarding a human or an agent to an existing product. When the product already exists its durable facts live in the code, not in anyone's memory — invoke **compound-v:extracting-specs** with the Skill tool to recover the contract, and write the architecture and core-functions sections from what it returns. A rejected alternative reconstructed from memory is an invented one.
 - **Skip it** for one feature's design (that's **compound-v:brainstorming**), for per-build / how-to-build-it work (that's **compound-v:writing-plans**), and for a one-off script. Unsure of the effort? Route via **compound-v:using-compound-v**.
 
 This skill owns the *boundary* — the stable source of truth. The per-build **workflow** that consumes it (tier routing, adversarial grill, plan-gate, parallel build) belongs to a build pipeline that *composes* this skill — see **compound-v:writing-plans** / **compound-v:brainstorming** for that per-build layer; don't re-implement that workflow here.

@@ -1,7 +1,7 @@
 ---
 name: make-it-stable
 description: >-
-  Opt-in: make a chosen mechanism right every time with output checks, bounded retries, idempotency; use only when the user asks.
+  Make a chosen mechanism right every time, not just in the demo — output checks that catch silent failure, determinism, bounded retry and failover, idempotent side effects. Use for «чтобы было стабильно», «работало каждый раз», «молча возвращает пустое», «ретраи дублируют записи», production-ready. NOT a failed nightly run (operating-a-pipeline), NOT a bug with a trace (compound-v:systematic-debugging).
 ---
 
 # Make It Stable

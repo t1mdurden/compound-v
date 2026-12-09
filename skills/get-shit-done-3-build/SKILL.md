@@ -50,7 +50,7 @@ throughput — splitting a build to go faster, which measures worse. Completenes
 case, it is embarrassingly parallel, and it is worth spending freely on: sweep the ask for functions
 no row declared, verify closed rows independently of the worker that closed them, check every call
 site rather than the five that were easy, read the source nobody opened.
-**compound-v:dispatching-parallel-agents** owns the mechanics — cut the seam at a stable interface,
+Before any fan-out, invoke **compound-v:dispatching-parallel-agents** with the Skill tool; it owns the mechanics — cut the seam at a stable interface,
 not an arbitrary file boundary, or "disjoint" files still couple through a shifting API. Nothing here
 is capped: if ten agents are what it takes to prove the denominator complete, run ten.
 
