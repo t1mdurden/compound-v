@@ -286,6 +286,28 @@ bt() { # bt <name> <expect: BLOCK|ALLOW> <background task type>
 bt "open rows, a subagent still in flight"     ALLOW subagent
 bt "open rows, only a dev server in flight"    BLOCK shell
 
+# The "not done" line does not hold the stop, so nothing ends it: one blocked row that waited on a
+# person printed it 915 times in 31 days. The transcript records every line this hook printed, so it
+# speaks when its last line there differs — once per session, and again when the counts change.
+B1='[{"id":"s1","rows":[{"id":"r1","status":"passed"},{"id":"r2","status":"blocked"}]}]'
+B2='[{"id":"s1","rows":[{"id":"r1","status":"passed"},{"id":"r2","status":"blocked"},{"id":"r3","status":"blocked"}]}]'
+say() { # say <name> <expect: SPEAKS|SILENT> <ledger-json> <line already in the transcript|->
+  local out got t="$lg_dir/transcript.jsonl"
+  printf '%s' "$3" > "$lg_dir/.claude/slices.json"
+  printf '{"type":"user","message":{"content":"Compound V: no open rows, quoted by a person"}}\n' > "$t"
+  [ "$4" = - ] || jq -nc --arg m "$4" '{type:"attachment",attachment:{type:"hook_system_message",content:$m,hookEvent:"Stop"}}' >> "$t"
+  out="$(jq -nc --arg c "$lg_dir" --arg t "$t" '{hook_event_name:"Stop",cwd:$c,transcript_path:$t,stop_hook_active:false}' \
+         | bash hooks/stop-ledger 2>/dev/null | jq -r '.systemMessage // empty' 2>/dev/null)"
+  [ -n "$out" ] && got=SPEAKS || got=SILENT
+  if [ "$got" = "$2" ]; then pass=$((pass + 1)); printf '%-46s %-8s ok\n' "$1" "$2"
+  else miss=$((miss + 1)); failures+=("$1 — expected $2, got $got"); printf '%-46s %-8s MISS\n' "$1" "$2"; fi
+}
+said() { printf 'Compound V: no open rows, but this run is NOT done — %s blocked. Blocked is not success and an unattributed drop is a deletion.' "$1"; }
+say "blocked row, first stop of the session"   SPEAKS "$B1" -
+say "blocked row, already said"                SILENT "$B1" "$(said 1)"
+say "blocked count went up"                    SPEAKS "$B2" "$(said 1)"
+say "blocked count went down"                  SPEAKS "$B1" "$(said 2)"
+
 # --- ledger.sh: exit codes AND the line it prints, which nothing used to assert ---------------
 led() { # led <name> <expect-exit> <ledger-json> [substring-that-must-appear]
   local name="$1" want="$2" f="$lg_dir/probe.json" o rc
