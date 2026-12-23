@@ -26,7 +26,7 @@ Run the full suite this turn and read the exit code yourself — the **compound-
 
 ## Step 2 — Pick the landing path
 
-**The landing path is an intake decision — read `## Decisions` in `.claude/STATE.md` and take it.** With nothing decided, take the **reversible** default — commit on the branch, leave it standing — and report what you did. Pushing and opening a PR is outward-facing: a **hard gate** unless **Decisions** already holds the user's yes for it. Merging into the default branch, force-pushing and discarding are irreversible: asked at the moment, every time — no intake answer pre-approves them. Send the pending ones in one message with the run's report; a worker sends it to the master by `SendMessage`. Put the gate as a small structured choice, not an open-ended "what now?":
+**The landing path is an intake decision — read `## Decisions` in `.claude/state/STATE.md` and take it.** With nothing decided, take the **reversible** default — commit on the branch, leave it standing — and report what you did. Pushing and opening a PR is outward-facing: a **hard gate** unless **Decisions** already holds the user's yes for it. Merging into the default branch, force-pushing and discarding are irreversible: asked at the moment, every time — no intake answer pre-approves them. Send the pending ones in one message with the run's report; a worker sends it to the master by `SendMessage`. Put the gate as a small structured choice, not an open-ended "what now?":
 
 1. **Merge locally** into the base branch.
 2. **Push and open a PR.**

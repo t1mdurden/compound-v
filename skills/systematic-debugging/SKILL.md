@@ -82,7 +82,7 @@ After three failed fixes, the problem is almost never the next tweak — your mo
 
 - Is my understanding of how this system works actually correct? (Re-read, re-trace — maybe the data doesn't flow the way I assumed.)
 - Is the *design* the bug, or am I fixing the wrong layer? A fix that keeps slipping away usually means the abstraction is wrong rather than the line — and the symptom may be downstream of a cause in a component I never opened.
-- Is it a blocker to record? "I've tried A, B, C, each failed because Z — I think the issue is the design of W" beats a fourth guess. In a run, write it under **Do not** in `.claude/STATE.md`, mark the work blocked, move on.
+- Is it a blocker to record? "I've tried A, B, C, each failed because Z — I think the issue is the design of W" beats a fourth guess. In a run, write it under **Do not** in `.claude/state/STATE.md`, mark the work blocked, move on.
 
 ## Red flags
 

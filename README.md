@@ -178,7 +178,7 @@ Two pieces carry most of the remaining weight:
 | **Correctness & security** | `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `agent-security` (build-time defense: the lethal trifecta, source-trust, sandboxing model-written code) |
 | **AI design** (one feature) | `designing-agents` (a call, a workflow, or an agent?), `evals` (does the AI actually work?), `context-engineering` |
 | **AI systems** | `architecting-ai-systems` (opt-in; harness-as-moat, primitive-not-wrapper, build for the model ~18 months out) and `ai-system-reliability` (keep a built system from corrupting its own state) |
-| **Power** | `searching-patterns` (the canonical pattern and the anti-pattern it replaces, from primary sources), `dispatching-parallel-agents`, `handoff` (one `.claude/STATE.md` for work that outlives a session) |
+| **Power** | `searching-patterns` (the canonical pattern and the anti-pattern it replaces, from primary sources), `dispatching-parallel-agents`, `handoff` (one `.claude/state/STATE.md` for work that outlives a session) |
 
 One agent ships with it: **`code-reviewer`**, the spawnable read-only form of `recheck`. It reads the
 actual diff, re-runs the tests itself, and returns severity-tagged findings plus one verdict. In

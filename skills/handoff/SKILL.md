@@ -1,112 +1,46 @@
 ---
 name: handoff
-description: 'Open, continue, or close the state file for work that will outlive one session. Use when starting multi-session or unattended work, before ending a session with work unfinished, or when the user says continue or resume (in any language) and a run may already be in progress. Triggers in any language, including Russian: "дай промпт на продолжение", "передай следующей сессии", "запиши где мы остановились", "сохрани состояние".'
+description: 'State that outlives a session: where it lives, who writes it and when, how to pick up a run that died, and the bounds of unattended work. Use when starting multi-session or unattended work, or when the user says continue or resume (in any language) and an earlier session may have been cut off. Ending a session is the /close command. Triggers in any language, including Russian: "продолжи прошлую сессию", "сессия оборвалась", "ночной прогон без меня".'
 ---
 
 # Handoff
 
-State that outlives a session lives in `<repo>/.claude/`, **one writer per file**, and each file is
-rewritten whole, never appended to. The log is `git log`: commit bodies carry the evidence lines and
-the user's words. A file two sessions both write becomes a splice of their entries that only grows.
+A fresh session needs three things git cannot give it: the next step, what is still open, and what must not be done.
+Measured on 14 real continuations: those came from **Next**, **Do not** and **Waits on him**, two fifths of the file. Lists of
+what was done and rows of closed threads answered nothing.
 
-## Files and their one writer
+## One file, one place, out of git
 
-| File | Holds | Written by | Budget |
-|---|---|---|---|
-| `.claude/STATE.md` ([template](STATE.md)) | the run's index: goal, gates, decisions, a row per open thread | the master named in its header; with no master, the one session in the repo | ≤ 4 000 characters |
-| `.claude/threads/<slug>.md` ([template](THREAD.md)) | one thread's detail | its `owner:` only | ≤ 2 500 characters |
-| `.claude/state/live.md` | where the process physically stopped | the `state-live` hook; you read it, never write it or hand it over | — |
-| `.claude/slices.json` | **compound-v:get-shit-done**'s scope rows and their status | that run | — |
+`<main checkout>/.claude/state/STATE.md`, at most 4 000 characters, the same file for every worktree. `close.py save`
+writes it and keeps the older ones in `.claude/state/closed/`. **Never commit it**: of 719 committed versions in three
+repos, sessions loaded 129.
 
-`slices.json` is JSON because its status is what a long run quietly rewrites in its own favour; a
-row holds only the fields that let an outsider check it, never the run's story, and **Next** names
-a row id. A thread file and its STATE.md row split the same way: the row is a status line, the file
-the detail. Two files that can disagree go stale in one of them; two that cannot overlap do not.
+| Who | Writes | When |
+|---|---|---|
+| a single session | the note | once, in `/close` |
+| a master | the note | once after it has handed out work (`save --open`: decisions in force, a row per open session), once in `/close` |
+| a worker | nothing | its brief carries the state in, its report carries it out |
+| a subagent | nothing | it returns to its parent |
 
-## Your role picks your file
+`save` asks for the stamp of the note you read. If another session has written since, merge the two and save again.
+In a long run `slices.json` stays the scope ledger of **compound-v:get-shit-done**; the note names a row id, never repeats it.
 
-Read the header line of `.claude/STATE.md` first.
+## Continuing
 
-- **Worker**: your first message was another session's brief, or the header names a master that is
-  not you. Write only your thread file. A fact worth keeping goes to the master as a `в память: …`
-  line in your report: you write neither STATE.md nor auto-memory, whose directory every worktree
-  shares and where the last writer wins. Your worktree's STATE.md is a snapshot from when you
-  branched; read `git show main:.claude/STATE.md`.
-- **Master**: the header names you. You alone write STATE.md, rewriting it whole after each of your
-  steps. Read a worker's thread with `git show <branch>:.claude/threads/<slug>.md`, never edit it,
-  and take its row's status from the worker's report. A thread you run yourself gets a file with
-  `owner: master`.
-- **Taking over**: a top-level session that continues the run rewrites the header with its own
-  session id (the `local_…` id other sessions message it by), and the master named there stops
-  writing. A session opened beside a master that is still working runs as a thread instead.
-- **Solo**: no master, one session. You write STATE.md by the same rules, header without a master.
-
-A subagent or parallel batch (**compound-v:batched-implementation**) writes neither file: the
-orchestrator records what each returns, in the order verdicts land. Disjoint in the code, they
-would still collide on the one path they all write.
-
-## Which repo
-
-`git -C <the files you are changing> rev-parse --show-toplevel`, not the working directory, which
-may merely *contain* repos: a state file outside a git work tree describes no single project and
-loads into every session opened there. A run across two repos keeps state in each, naming the other
-in one line — never a shared one above them.
-
-## If the state already exists
-
-1. `git log --oneline -20` and `git status --porcelain`.
-2. Read STATE.md, and the thread file whose `branch:` is yours.
-3. Continue from **Next**. Re-plan nothing it settled; retry nothing under **Do not**. What a
-   commit backs needs no re-verification. A dirty tree, or commits newer than the file's rewrite
-   time, are work a killed session never recorded: re-verify that tail, neither trust nor redo it.
-   **Claim only the part this run can account for**: a change neither the file nor the plan explains
-   may be the user's or a parallel session's — leave it, never revert or build on it, and record it
-   under **Decisions**.
-4. If the goal is open and the work unattended, quote the **Goal** line back to the user. It is
-   what arms their harness's goal or watchdog mechanism, if it has one; a skill cannot arm it.
-
-## If it does not exist
-
-1. Copy this skill's template and fill it in: `STATE.md` to `<repo>/.claude/STATE.md` as master or
-   solo, `THREAD.md` to `<repo>/.claude/threads/<slug>.md` as a worker or for a master's own
-   thread. `<slug>` is the branch name after its last `/` (`claude/fix-auth-29fefc` →
-   `fix-auth-29fefc`); a thread with no branch takes a dated slug. Never a number: numbers handed
-   out in parallel collide.
-2. If the work is risky or spans days, branch first: `git switch -c run/<slug>`.
-3. Commit it alone: `chore: open run state`.
-4. Say in one line: the branch, and the **Goal** text the run is aimed at.
+1. The SessionStart hook has printed the note and the sessions that ended without a close. `git log --oneline -20`, `git status --porcelain`.
+2. A session that was cut off wrote nothing down, and its transcript holds everything: `python3 ~/.claude/hooks/close.py list <id>` prints each of the user's messages and what came of it, `close.py turn N <id>` one turn in full. If it names a broken workflow run, resume it with `resumeFromRunId` before anything else.
+3. Work from **Дальше**. Retry nothing under **Нельзя**. Re-verify what the dead session left uncommitted: neither trust nor redo it. **Claim only the part this run can account for**: a change nobody explains may be the user's or a parallel session's.
 
 ## While working
 
-- One completed step = one commit whose body carries its evidence line (`<command>` exit 0, "<the
-  proving output line>"), and that commit rewrites your state file. Under
-  **compound-v:batched-implementation** the step is the *batch*: the implementer's per-task commits
-  are not yet rechecked and leave the state file alone; the batch's trailered commit moves it.
-  Outside that exemption, never commit code without rewriting your state file.
-- Add to **Do not** whenever an approach fails. It stops a fresh session repeating a dead end, and
-  it is the part git history cannot recover.
-- **Write a user's mid-run steer into the state file, in their words, before you act on it** — a new constraint, a
-  redirect, a reversal of something **Next** or **Do not** assumed — dated, with its object when the
-  words alone do not carry it ("not that" is nothing without what it refers to). It goes under
-  **Goal** when it changes the goal (rewrite that part, stop the work that served only it), else
-  under **Decisions**. Its only other home is the transcript, which a fresh session never reads, and
-  a paraphrase hands over your reading instead of the instruction. A correction spent once this step
-  lands stays out.
-- **Decide and record; only a hard gate waits.** The entry skill's intake round wrote **Decisions** once. A later judgment — a retry cap, a library, a scope reading — reads it first; if it is not there, take the reversible default and add it with its one-line reason. A **hard gate** — irreversible or outward-facing (push, merge, deploy, a message), money, a credential or identity check, a taste call with no defensible default — goes under **Waits on the human** as a **proposal, not a question**: the answer you'd pick and the reason, so a *no* comes back naming the constraint you were missing. A thing only a person can hand over (a credential, access) has nothing to propose: name it and what it unblocks. Keep building what does not depend on it, and send every pending gate in one message. A worker sends it to the master by `SendMessage`, never to the user; a subagent returns it to its parent.
+- One completed step = one commit whose body carries its evidence line (`<command>` exit 0, "<the proving output line>"). The state file is not part of it.
+- A steer from the user in the middle of a run needs no note of yours: his words are in the transcript, and `/close` reads them from there.
+- **Decide and record; only a hard gate waits.** Take the reversible default, say it in the worker's brief or in the commit body with its one-line reason. A **hard gate** — irreversible or outward-facing (push, merge, deploy, a message), money, a credential or identity check, a taste call with no defensible default — goes to the user as a **proposal, not a question**: the answer you would pick and why. Keep building what does not depend on it, and send every pending gate in one message. A worker sends it to the master by `SendMessage`; a subagent returns it to its parent.
 - No calendar estimates. Size by steps and by what must be verified.
 
-## Before a session ends with work unfinished
+## Ending
 
-Rewrite your file whole. **Next** becomes one concrete action for a reader with zero context — the
-file, the function, the command — naming the skill to invoke first when that is not obvious.
-Commit. Then say in one line how to resume.
-
-You are the one reader who cannot test that sentence, because you hold everything it leaves out.
-When the session can dispatch and the work will resume unattended or in a session you won't be in,
-hand a fresh read-only agent your state file and the repo — nothing else — and ask three
-things: where the work stands, what it would do next, what it must not do. Compare its answers with
-yours. Where one is wrong, fix the file, not the reader, and commit again; a session killed
-mid-step resumes from this file and the repo, nothing from this session.
+`/close`. Unfinished work is finished, not handed over; what only the user can do is named to him.
 
 ## Harness friction goes in a log, not in your head
 
@@ -129,26 +63,11 @@ times before giving up"* — and an entry is a lead, never a verdict on the run.
 made by the team using the kit rather than handed down, or people use it where it works and quietly
 abandon it where it does not.
 
-## When a thread or the run is done
-
-The commit that closes a thread deletes its file and carries the thread's conclusion in its body —
-the owner's last commit, or the master's merge; the master drops its row in the next rewrite. A
-conclusion that must outlive the commit goes to `docs/`. STATE.md is deleted only when the whole
-run is finished *and* the human has confirmed it, with `slices.json` if the run opened one. A
-session ending is not a run ending.
-
-Sweep before you delete. Sort each **Do not** entry and evidence line: a dead end that only makes
-sense against this goal dies with the file, but the command that finally reproduced the bug, the
-env quirk that cost an hour, and the approach that will look attractive again are facts about the
-repo. Their home is `CLAUDE.md`/`AGENTS.md`, the file every session already reads
-(**compound-v:context-engineering** owns what qualifies). Promote in the same commit that deletes;
-a fact you meant to move afterwards is a fact you lost.
-
 ## What an unattended run owes you — five bounds
 
 Work that outlives a session is work nobody is watching. Loop engineering — coined by Addy Osmani,
 *"replacing yourself as the person who prompts the agent"* — bounds each run with five things.
-State them in `.claude/STATE.md` before a run goes unattended; none can be recovered after the fact:
+State them in the state file before a run goes unattended; none can be recovered after the fact:
 
 1. **A machine-checkable stop condition.** Not "when it's done" — a predicate something can evaluate.
    `get-shit-done`'s ledger rows are this kit's version.
@@ -164,15 +83,3 @@ reads an unattended transcript, so a gate that resolves to a message in the log 
 quietly stopped. Write one out-of-band channel into **Decisions** before the run starts; for a
 worker it is `SendMessage` to the master. **A channel used for progress stops being read**, so fire
 it only on a gate batch and on terminal state, never per step or per landed batch.
-
-## Budget
-
-Characters, not lines — a line cap is dodged by long lines: STATE.md ≤ 4 000, a thread file
-≤ 2 500, **Decisions** ≤ 10 entries (a dropped one lives in git). Count with
-`LC_ALL=en_US.UTF-8 wc -m <file>`; a plain `wc` can count bytes, and Cyrillic is two each. Past
-budget, rewrite shorter: a start-of-session hook that re-injects the file truncates it, and a
-handoff nobody reads to the end is one whose tail silently stops existing. Section order is the
-fallback — the thread table sits late so a cut takes rows, not **Do not**.
-
-These files are **run scaffolding, not documents**: they do not count against the
-one-new-document-per-change cap in `using-compound-v`.
