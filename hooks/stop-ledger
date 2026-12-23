@@ -140,7 +140,15 @@ if [ "$open_n" -eq 0 ]; then
            + (if $u > 0 then ($u|tostring) + " dropped without who-and-why" else "" end)
            + ". Blocked is not success and an unattributed drop is a deletion."
       else "" end' 2>/dev/null)"
-  [ -n "$short" ] && jq -n --arg m "$short" '{systemMessage: $m}'
+  # Once per session, and again when the counts change. Nothing here ends the state: a row can wait
+  # on a person for weeks, and repeating the line at every stop (915 times in 31 days on one ledger)
+  # teaches the reader to skip it. No state file: the transcript records what this hook printed.
+  # An unreadable transcript falls through to speaking.
+  transcript="$(printf '%s' "$input" | jq -r 'try (.transcript_path // "") catch ""' 2>/dev/null)"
+  last=""
+  [ -r "$transcript" ] && last="$(LC_ALL=C grep -F '"hook_system_message"' "$transcript" 2>/dev/null \
+    | LC_ALL=C grep -F 'Compound V: no open rows' | tail -n 1 | jq -r 'try .attachment.content catch ""' 2>/dev/null)"
+  [ -n "$short" ] && [ "$short" != "$last" ] && jq -n --arg m "$short" '{systemMessage: $m}'
   exit 0
 fi
 
