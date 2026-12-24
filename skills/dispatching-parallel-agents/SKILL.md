@@ -1,5 +1,6 @@
 ---
 name: dispatching-parallel-agents
+disable-model-invocation: true
 description: >-
   Decide whether work can fan out to sub-agents — only file-disjoint pieces with no shared state — and how to brief and merge them. Use for «го всё что можно параллельно», «раскидай на сабагентов», several independent tasks, multi-file edits, parallel research.
 ---

@@ -1,5 +1,6 @@
 ---
 name: council
+disable-model-invocation: true
 description: >-
   Several independent fresh-context takes on one hard question; use for an expensive judgment call no test or benchmark can settle.
 ---

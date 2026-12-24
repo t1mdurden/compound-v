@@ -1,5 +1,6 @@
 ---
 name: frame-the-goal
+disable-model-invocation: true
 description: >-
   Define what «works» means for a goal as a check a person or a verifier can run, before any mechanism is chosen. Use for «что значит нормально», «как поймём что работает», «критерии приёмки», «разбей цель на проверяемые куски», or any goal stated as a feeling. NOT a whole project (compound-v:get-shit-done).
 ---

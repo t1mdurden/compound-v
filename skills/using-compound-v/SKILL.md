@@ -1,5 +1,6 @@
 ---
 name: using-compound-v
+disable-model-invocation: true
 description: >-
   Routes a task to the right Compound V skill and effort tier; use at the start of a task.
 ---

@@ -1,11 +1,11 @@
 ---
 name: recheck
-description: Review a batch of work you or a subagent just finished, in the working tree, before any commit or pull request exists. Dispatch one read-only review pass over that finished batch to catch misalignment, bugs, security holes, and over-engineering before it ships, returning severity-tagged findings and a verdict. Use after an implementer reports DONE, before finishing or merging, or whenever you want a finished change independently verified — phrases like "review this", "check the diff", "is this ready", "did the agent actually do it right". Triggers in any language, including Russian — "сделай до конца и скажи что конкретно изменилось", "проверь что ты сделал", "все ли готово", "точно всё работает", "ты проверил".
+description: One read-only review of a finished batch inside a larger build, before it is committed: findings by severity and one verdict. Use as the per-batch gate of compound-v:batched-implementation and compound-v:get-shit-done. NOT a finished change he asks to check, a commit, a branch or a PR: that is /code-review.
 ---
 
 # Recheck
 
-One reviewer in a **fresh context**, on the session's default model — do not set a `model` parameter when you dispatch it; a pin can silently downgrade the worker, and the clean context is what buys the catch, not a model tier. It reads the actual diff, runs the tests itself, and reports discrete findings with a verdict. It is **read-only** — it never edits — and it runs a fixed pass ordered cheapest-disqualifying-first so a wrong feature is caught before anyone grades its style.
+One reviewer in a **fresh context**, with `model: opus` named in the call; the clean context is what buys the catch. It reads the actual diff, runs the tests itself, and reports discrete findings with a verdict. It is **read-only** — it never edits — and it runs a fixed pass ordered cheapest-disqualifying-first so a wrong feature is caught before anyone grades its style.
 
 ## When to use
 

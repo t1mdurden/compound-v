@@ -1,5 +1,6 @@
 ---
 name: ai-system-reliability
+disable-model-invocation: true
 description: >-
   Make a built multi-step AI system reliable at scale — supervisor and specialist agents, simulator-as-regression, idempotency, concurrency and durable resume at the seams. Use for «система разваливается на объёме», «после рестарта начинает заново», «агенты дважды пишут одно и то же», races between agents. One mechanism alone is compound-v:make-it-stable.
 ---

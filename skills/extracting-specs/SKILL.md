@@ -1,5 +1,6 @@
 ---
 name: extracting-specs
+disable-model-invocation: true
 description: >-
   Recover the behavioral contract callers actually rely on in undocumented or inherited code, as a checkable spec, before changing, porting or rewriting it. Use for «нам достался чужой модуль», «разберись как это работает», «что от этого кода реально зависит», «перепиши модуль», legacy or brownfield code with no docs or tests.
 ---

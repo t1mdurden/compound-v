@@ -1,5 +1,6 @@
 ---
 name: agent-security
+disable-model-invocation: true
 description: Harden an agent or tool that handles untrusted input so it can't be turned against its user — prompt injection, the lethal trifecta, tool permissions, sandboxing model-written code, secret exfiltration, SSRF/RCE. Use when building anything that fetches pages, reads documents, runs model-written code, or wires tools to private data; when enabling an MCP server, tool, or skill, or widening a permission or sandbox flag (`--dangerously-skip-permissions` and friends); when letting an agent run unattended or in a loop; and whenever the question is "is this agent safe to run?" — even when no one says "security".
 ---
 

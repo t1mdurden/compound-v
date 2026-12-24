@@ -1,5 +1,6 @@
 ---
 name: architecting-ai-systems
+disable-model-invocation: true
 description: >-
   Opt-in: design the architecture of a system built around a frontier model; use only when the user asks.
 ---

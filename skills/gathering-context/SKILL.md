@@ -1,5 +1,6 @@
 ---
 name: gathering-context
+disable-model-invocation: true
 description: >-
   Assemble the constraints, traps, prior art and the done-check an implementer needs before code is written. Use at the start of a non-trivial build on an unfamiliar stack or surface — «собери контекст перед», «ловушки запиши», «разведка по проекту», «что нужно знать прежде чем писать». One GSD slice is compound-v:get-shit-done-2-recon.
 ---

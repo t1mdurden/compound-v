@@ -1,5 +1,6 @@
 ---
 name: designing-agents
+disable-model-invocation: true
 description: >-
   Pick the least-structure LLM design and design the tools it calls — single call, chain, workflow, agent, sub-agents. Use for «агент или цепочка вызовов», «сколько агентов», «как описать тулы, чтобы модель их не путала», tool misuse or wrong tool choice. NOT whether a rule, a query or a script would do instead (compound-v:simplest-thing-that-works).
 ---
